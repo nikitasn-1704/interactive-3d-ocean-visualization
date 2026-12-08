@@ -1,0 +1,208 @@
+{
+  "data_source": "real_data",
+  "generated_at": "2026-12-08T23:17:01",
+  "variables": {
+    "temperature": {
+      "model": {
+        "count": 3599,
+        "mean": 21.22646983612508,
+        "std": 9.185299093954317,
+        "min": 2.681096076965332,
+        "median": 25.88326072692871,
+        "max": 30.649333953857422
+      },
+      "argo": {
+        "count": 31986,
+        "mean": 11.545454441192918,
+        "std": 7.3135202800594366,
+        "min": 2.882999897003174,
+        "median": 9.876949787139893,
+        "max": 30.674999237060547
+      }
+    },
+    "salinity": {
+      "model": {
+        "count": 3599,
+        "mean": 35.91081067461807,
+        "std": 0.513665075834395,
+        "min": 34.79914093017578,
+        "median": 35.94963455200195,
+        "max": 36.87651824951172
+      },
+      "argo": {
+        "count": 31986,
+        "mean": 35.41548297025544,
+        "std": 0.42059044188324657,
+        "min": 34.79928207397461,
+        "median": 35.388999938964844,
+        "max": 36.856998443603516
+      }
+    },
+    "current_speed": {
+      "model": {
+        "count": 3599,
+        "mean": 0.08732469536889563,
+        "std": 0.059934105674830825,
+        "min": 0.000612443316472759,
+        "median": 0.07380342240763688,
+        "max": 0.3267055172611103
+      }
+    }
+  },
+  "by_depth": [
+    {
+      "depth": 0,
+      "model_temp_mean": 29.67830009460449,
+      "model_temp_std": 0.44333708192164256,
+      "model_sal_mean": 36.336795298258465,
+      "model_n": 360,
+      "argo_temp_mean": 29.650545447763772,
+      "argo_temp_std": 0.4602176684689207,
+      "argo_sal_mean": 36.24554295010037,
+      "argo_n": 198
+    },
+    {
+      "depth": 10,
+      "model_temp_mean": 29.634868960910374,
+      "model_temp_std": 0.4291617213866299,
+      "model_sal_mean": 36.334722158643935,
+      "model_n": 540,
+      "argo_temp_mean": 29.56601641313085,
+      "argo_temp_std": 0.45076998074174196,
+      "argo_sal_mean": 36.307035417376824,
+      "argo_n": 530
+    },
+    {
+      "depth": 25,
+      "model_temp_mean": 29.429392871150263,
+      "model_temp_std": 0.49143489326295337,
+      "model_sal_mean": 36.3277956644694,
+      "model_n": 270,
+      "argo_temp_mean": 29.42344661643602,
+      "argo_temp_std": 0.4155998999152595,
+      "argo_sal_mean": 36.28471270082223,
+      "argo_n": 442
+    },
+    {
+      "depth": 50,
+      "model_temp_mean": 27.578977457682292,
+      "model_temp_std": 0.8789876754552124,
+      "model_sal_mean": 36.20610296461317,
+      "model_n": 90,
+      "argo_temp_mean": 27.327679998224433,
+      "argo_temp_std": 0.9177004828474101,
+      "argo_sal_mean": 36.11017380916711,
+      "argo_n": 330
+    },
+    {
+      "depth": 100,
+      "model_temp_mean": 23.604221778445773,
+      "model_temp_std": 1.373174442856048,
+      "model_sal_mean": 35.96634572347005,
+      "model_n": 180,
+      "argo_temp_mean": 23.853316022780177,
+      "argo_temp_std": 1.349458207579967,
+      "argo_sal_mean": 35.90340395356838,
+      "argo_n": 473
+    },
+    {
+      "depth": 150,
+      "model_temp_mean": 19.02744083404541,
+      "model_temp_std": 1.255550109638559,
+      "model_sal_mean": 35.71633432176378,
+      "model_n": 90,
+      "argo_temp_mean": 20.093337407452225,
+      "argo_temp_std": 1.78433040759654,
+      "argo_sal_mean": 35.778220119781714,
+      "argo_n": 687
+    },
+    {
+      "depth": 200,
+      "model_temp_mean": 17.284361351860895,
+      "model_temp_std": 1.1940404942953489,
+      "model_sal_mean": 35.68993822733561,
+      "model_n": 90,
+      "argo_temp_mean": 17.254092542860242,
+      "argo_temp_std": 1.3579384409875108,
+      "argo_sal_mean": 35.74995446946886,
+      "argo_n": 900
+    },
+    {
+      "depth": 300,
+      "model_temp_mean": 13.719952689276802,
+      "model_temp_std": 0.9254972574162269,
+      "model_sal_mean": 35.64356312221951,
+      "model_n": 90,
+      "argo_temp_mean": 14.314193836630206,
+      "argo_temp_std": 1.0246393305087937,
+      "argo_sal_mean": 35.678071459678755,
+      "argo_n": 1168
+    },
+    {
+      "depth": 450,
+      "model_temp_mean": 12.236013592614068,
+      "model_temp_std": 0.6105960067499313,
+      "model_sal_mean": 35.558018112182616,
+      "model_n": 90,
+      "argo_temp_mean": 12.350263851672619,
+      "argo_temp_std": 0.6316219116697669,
+      "argo_sal_mean": 35.56245268975105,
+      "argo_n": 1430
+    },
+    {
+      "depth": 650,
+      "model_temp_mean": 10.925297493404813,
+      "model_temp_std": 0.47842883802625535,
+      "model_sal_mean": 35.52535658942328,
+      "model_n": 90,
+      "argo_temp_mean": 11.00421338252884,
+      "argo_temp_std": 0.530598308123527,
+      "argo_sal_mean": 35.51997898568352,
+      "argo_n": 2085
+    },
+    {
+      "depth": 900,
+      "model_temp_mean": 8.914334774017334,
+      "model_temp_std": 0.46415483940417807,
+      "model_sal_mean": 35.354612265692815,
+      "model_n": 90,
+      "argo_temp_mean": 9.115387851829876,
+      "argo_temp_std": 0.5790668238666143,
+      "argo_sal_mean": 35.36857549989032,
+      "argo_n": 2858
+    },
+    {
+      "depth": 1250,
+      "model_temp_mean": 6.446225484212239,
+      "model_temp_std": 0.2698063579608365,
+      "model_sal_mean": 35.11859609815809,
+      "model_n": 90,
+      "argo_temp_mean": 6.683904645970084,
+      "argo_temp_std": 0.5309844009431033,
+      "argo_sal_mean": 35.132626763784366,
+      "argo_n": 3338
+    },
+    {
+      "depth": 1600,
+      "model_temp_mean": 4.501939535140991,
+      "model_temp_std": 0.6602093311520718,
+      "model_sal_mean": 34.950705210367836,
+      "model_n": 180,
+      "argo_temp_mean": 4.630430905983366,
+      "argo_temp_std": 0.5196597805739811,
+      "argo_sal_mean": 34.95090091155944,
+      "argo_n": 3944
+    },
+    {
+      "depth": 2000,
+      "model_temp_mean": 2.935552144318484,
+      "model_temp_std": 0.1198414524664265,
+      "model_sal_mean": 34.82784296957295,
+      "model_n": 89,
+      "argo_temp_mean": 3.3540370197940774,
+      "argo_temp_std": 0.21644858933336958,
+      "argo_sal_mean": 34.847405470436655,
+      "argo_n": 2515
+    }
+  ]
+}

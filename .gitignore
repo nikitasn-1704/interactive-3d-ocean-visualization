@@ -1,5 +1,7 @@
 venv/
 **/venv/
+.venv/
+**/.venv/
 __pycache__/
 *.py[cod]
 *.db
@@ -9,3 +11,10 @@ __pycache__/
 .copernicusmarine/
 .ipynb_checkpoints/
 .pytest_cache/
+data/raw/
+
+# AI/ML local environment and raw datasets
+AIML_Analytics/.venv/
+AIML_Analytics/venv/
+AIML_Analytics/__pycache__/
+AIML_Analytics/data/raw/
