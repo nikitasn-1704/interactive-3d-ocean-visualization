@@ -1,7 +1,7 @@
 
 from datetime import datetime, timezone
 
-from fastapi import APIRouter, Query, Depends
+from fastapi import APIRouter, Query, Depends, HTTPException
 from sqlalchemy.orm import Session
 
 from database import get_db
@@ -31,22 +31,35 @@ def fetch_observations(
     end_time: datetime | None = Query(None),
     db: Session = Depends(get_db),
 ):
-    result = get_observations(
-        minimum_longitude=minimum_longitude,
-        maximum_longitude=maximum_longitude,
-        minimum_latitude=minimum_latitude,
-        maximum_latitude=maximum_latitude,
-        minimum_depth=minimum_depth,
-        maximum_depth=maximum_depth,
-        start_time=(
-            start_time.astimezone(timezone.utc)
-            if start_time is not None else None
-        ),
-        end_time=(
-            end_time.astimezone(timezone.utc)
-            if end_time is not None else None
-        ),
-    )
+    try:
+        result = get_observations(
+            minimum_longitude=minimum_longitude,
+            maximum_longitude=maximum_longitude,
+            minimum_latitude=minimum_latitude,
+            maximum_latitude=maximum_latitude,
+            minimum_depth=minimum_depth,
+            maximum_depth=maximum_depth,
+            start_time=(
+                start_time.astimezone(timezone.utc)
+                if start_time is not None else None
+            ),
+            end_time=(
+                end_time.astimezone(timezone.utc)
+                if end_time is not None else None
+            ),
+        )
+
+    except ValueError as exc:
+        raise HTTPException(
+            status_code=400,
+            detail=str(exc),
+        )
+
+    except FileNotFoundError:
+        raise HTTPException(
+            status_code=503,
+            detail="Argo data provider is currently unavailable. Please try again later.",
+        )
 
     try:
         for item in result["observations"]:

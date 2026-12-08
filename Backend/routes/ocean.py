@@ -1,7 +1,7 @@
 
 from datetime import datetime
 
-from fastapi import APIRouter, Query, Depends
+from fastapi import APIRouter, Query, Depends, HTTPException
 from sqlalchemy.orm import Session
 
 from database import get_db
@@ -27,19 +27,25 @@ def get_ocean_data(
     target_time: datetime | None = Query(None),
     db: Session = Depends(get_db),
 ):
-    result = fetch_ocean_data(
-        minimum_longitude=minimum_longitude,
-        maximum_longitude=maximum_longitude,
-        minimum_latitude=minimum_latitude,
-        maximum_latitude=maximum_latitude,
-        minimum_depth=minimum_depth,
-        maximum_depth=maximum_depth,
-        target_time=(
-            target_time.isoformat()
-            if target_time is not None
-            else None
-        ),
-    )
+    try:
+        result = fetch_ocean_data(
+            minimum_longitude=minimum_longitude,
+            maximum_longitude=maximum_longitude,
+            minimum_latitude=minimum_latitude,
+            maximum_latitude=maximum_latitude,
+            minimum_depth=minimum_depth,
+            maximum_depth=maximum_depth,
+            target_time=(
+                target_time.isoformat()
+                if target_time is not None
+                else None
+            ),
+        )
+    except ValueError as exc:
+        raise HTTPException(
+            status_code=400,
+            detail=str(exc)
+        )
 
     records = []
 
