@@ -1,0 +1,11 @@
+venv/
+**/venv/
+__pycache__/
+*.py[cod]
+*.db
+*.sqlite3
+.env
+.env.*
+.copernicusmarine/
+.ipynb_checkpoints/
+.pytest_cache/
