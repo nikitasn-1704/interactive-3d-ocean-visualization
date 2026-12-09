@@ -1,6 +1,6 @@
 {
   "data_source": "real_data",
-  "generated_at": "2026-12-08T23:17:01",
+  "generated_at": "2026-12-09T00:25:28",
   "variables": {
     "temperature": {
       "model": {
