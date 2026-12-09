@@ -1,0 +1,794 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>The Brine — Interactive 3D Ocean Visualization Platform</title>
+
+  <!-- Typography: Space Grotesk & IBM Plex Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Space+Grotesk:wght@400;500;600;700&display=swap"
+    rel="stylesheet">
+
+  <!-- Vendor Libraries (Local offline-first with CDN fallback) -->
+  <script src="assets/vendor/three.min.js"></script>
+  <script src="assets/vendor/OrbitControls.js"></script>
+  <script src="assets/vendor/chart.umd.min.js"></script>
+  <script>
+    if (typeof THREE === 'undefined') {
+      document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"><\/script>');
+      document.write('<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"><\/script>');
+    }
+    if (typeof Chart === 'undefined') {
+      document.write('<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"><\/script>');
+    }
+  </script>
+
+  <!-- Main Theme Stylesheet -->
+  <link rel="stylesheet" href="assets/css/styles.css">
+</head>
+
+<body>
+
+  <!-- Loading Splash Screen -->
+  <div id="loading-overlay">
+    <div class="brand-beacon" style="width:16px;height:16px;"></div>
+    <div class="loading-logo">OCEAN VISION</div>
+    <div class="loading-bar"></div>
+    <div class="loading-sub">INITIALIZING 3D GLOBAL OCEAN EXPLORER…</div>
+  </div>
+
+  <!-- Landing Page -->
+  <section id="landing-page" class="landing-page">
+    <header class="landing-nav">
+      <div class="brand-brine-logo" id="brand-landing-home" title="The Brine — 3D Ocean Studio">
+        <svg class="brine-waves-svg" viewBox="0 0 38 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M3 6.5C7.5 3 12 3 16.5 6.5C21 10 25.5 10 30 6.5C32.5 4.5 34.5 4.5 36 5.5" stroke="#00e5ff"
+            stroke-width="3" stroke-linecap="round" />
+          <path d="M3 14C7.5 10.5 12 10.5 16.5 14C21 17.5 25.5 17.5 30 14C32.5 12 34.5 12 36 13" stroke="#00e5ff"
+            stroke-width="3" stroke-linecap="round" />
+          <path d="M3 21.5C7.5 18 12 18 16.5 21.5C21 25 25.5 25 30 21.5C32.5 19.5 34.5 19.5 36 20.5" stroke="#00e5ff"
+            stroke-width="3" stroke-linecap="round" />
+        </svg>
+        <span class="brine-title">THE BRINE</span>
+        <span class="brine-divider">|</span>
+        <span class="brine-subtitle">3D OCEAN STUDIO</span>
+      </div>
+
+      <nav class="landing-links">
+        <a class="landing-link active" id="nav-landing-home">Home</a>
+        <a class="landing-link" id="nav-landing-methodology">About</a>
+        <button class="landing-settings-icon-btn" id="btn-backend-settings" title="Backend Connection Settings">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <path
+              d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z" />
+            <circle cx="12" cy="12" r="3" />
+          </svg>
+        </button>
+      </nav>
+    </header>
+
+    <div class="landing-hero-content">
+      <div class="landing-eyebrow">EXPLORE • ANALYZE • UNDERSTAND</div>
+      <h1 class="landing-title">DIVE INTO THE <span class="landing-highlight">OCEAN</span></h1>
+      <p class="landing-desc">
+        An interactive 3D globe platform to explore all five oceans by geographic coordinates, fetching live Copernicus model and Argo float observations.
+      </p>
+      <div class="landing-cta-group">
+        <button id="btn-explore-ocean" class="btn-hero-explore">
+          Explore Ocean <span class="arrow">&rarr;</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="landing-features">
+      <div class="landing-feat-item">
+        <div class="feat-icon-circle">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10" />
+            <path d="M2 12h20" />
+            <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
+          </svg>
+        </div>
+        <div class="feat-text">
+          <h4>5 Global Oceans</h4>
+          <p>Click any lat/lon coordinate</p>
+        </div>
+      </div>
+
+      <div class="landing-feat-item">
+        <div class="feat-icon-circle">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polygon points="12 2 2 7 12 12 22 7 12 2" />
+            <polyline points="2 17 12 22 22 17" />
+            <polyline points="2 12 12 17 22 12" />
+          </svg>
+        </div>
+        <div class="feat-text">
+          <h4>Copernicus &amp; Argo</h4>
+          <p>Temp, salinity, currents &amp; depth</p>
+        </div>
+      </div>
+
+      <div class="landing-feat-item">
+        <div class="feat-icon-circle">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M3 3v18h18" />
+            <path d="M18.7 8l-5.1 5.2-2.8-2.7L7 14.3" />
+          </svg>
+        </div>
+        <div class="feat-text">
+          <h4>AI/ML Analytics</h4>
+          <p>MAE, RMSE, Bias &amp; Pearson r</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3D Globe Viewport -->
+  <div id="scene"></div>
+  <div class="ocean-vignette"></div>
+
+  <!-- Top Navigation Header -->
+  <header class="top-nav">
+    <div class="brand-section">
+      <button id="btn-nav-home" class="nav-btn-icon" title="Return to Landing Page">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+          <polyline points="9 22 9 12 15 12 15 22" />
+        </svg>
+        <span>Home</span>
+      </button>
+
+      <div class="brand-brine-logo" id="logo-top-home" title="The Brine — 3D Ocean Studio">
+        <svg class="brine-waves-svg" viewBox="0 0 38 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M3 6.5C7.5 3 12 3 16.5 6.5C21 10 25.5 10 30 6.5C32.5 4.5 34.5 4.5 36 5.5" stroke="#00e5ff"
+            stroke-width="3" stroke-linecap="round" />
+          <path d="M3 14C7.5 10.5 12 10.5 16.5 14C21 17.5 25.5 17.5 30 14C32.5 12 34.5 12 36 13" stroke="#00e5ff"
+            stroke-width="3" stroke-linecap="round" />
+          <path d="M3 21.5C7.5 18 12 18 16.5 21.5C21 25 25.5 25 30 21.5C32.5 19.5 34.5 19.5 36 20.5" stroke="#00e5ff"
+            stroke-width="3" stroke-linecap="round" />
+        </svg>
+        <span class="brine-title">THE BRINE</span>
+        <span class="brine-divider">|</span>
+        <span class="brine-subtitle">3D OCEAN STUDIO</span>
+      </div>
+    </div>
+
+    <div class="nav-actions">
+      <button id="btn-nav-backend" class="nav-btn" title="Configure Backend API URL">
+        Backend API
+      </button>
+
+      <button id="btn-screenshot" class="nav-btn" title="Capture high-resolution 3D globe snapshot">
+        Snapshot
+      </button>
+
+      <button id="btn-theme-toggle" class="nav-btn theme-toggle-btn" title="Toggle Light / Dark Mode">
+        <span class="theme-icon">
+          <svg class="icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="4" />
+            <circle cx="12" cy="3" r="1.2" fill="currentColor" />
+            <circle cx="12" cy="21" r="1.2" fill="currentColor" />
+            <circle cx="3" cy="12" r="1.2" fill="currentColor" />
+            <circle cx="21" cy="12" r="1.2" fill="currentColor" />
+            <circle cx="5.64" cy="5.64" r="1.2" fill="currentColor" />
+            <circle cx="18.36" cy="18.36" r="1.2" fill="currentColor" />
+            <circle cx="5.64" cy="18.36" r="1.2" fill="currentColor" />
+            <circle cx="18.36" cy="5.64" r="1.2" fill="currentColor" />
+          </svg>
+        </span>
+        <span class="theme-text">Light</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Floating Exploration Toolbar (Globe Mode & 3D Sea Mode) -->
+  <div class="viewport-toolbar" id="viewport-toolbar">
+    <!-- Globe Mode Toolbar Controls -->
+    <div id="toolbar-globe-controls" class="vtoolbar-group">
+      <span id="explore-coord-badge" class="brand-tag" style="margin-left:0;">
+        Hover or click any ocean on the 3D globe
+      </span>
+      <div class="vtoolbar-divider"></div>
+      <div class="cam-btn-group" title="Globe Orientation">
+        <button class="cam-btn globe-cam-btn active" data-preset="global">GLOBAL</button>
+        <button class="cam-btn globe-cam-btn" data-preset="equator">EQUATOR</button>
+        <button class="cam-btn globe-cam-btn" data-preset="arctic">ARCTIC</button>
+        <button class="cam-btn globe-cam-btn" data-preset="antarctic">ANTARCTIC</button>
+      </div>
+    </div>
+
+    <!-- 3D Sea Visualization Toolbar Controls -->
+    <div id="toolbar-sea-controls" class="vtoolbar-group" style="display:none;">
+      <button id="btn-back-to-globe" class="cam-btn ocean-data-btn" title="Return to 3D Globe">
+        &larr; Back to Globe
+      </button>
+      <span id="sea-coord-badge" class="brand-tag" style="margin-left:0;">
+        Indian Ocean · 12.00° N, 72.00° E
+      </span>
+      <div class="vtoolbar-divider"></div>
+      <div class="cam-btn-group" title="3D Sea Camera Perspectives">
+        <button class="cam-btn sea-cam-btn active" data-preset="iso">3D ISO</button>
+        <button class="cam-btn sea-cam-btn" data-preset="nadir">NADIR</button>
+        <button class="cam-btn sea-cam-btn" data-preset="zonal">TRANSECT</button>
+        <button class="cam-btn sea-cam-btn" data-preset="subsea">ABYSSAL</button>
+      </div>
+      <div class="vtoolbar-divider"></div>
+      <button id="btn-toggle-point-panel" class="cam-btn" title="Show/Hide Point Data Inspector">
+        Point Data
+      </button>
+    </div>
+
+    <div class="vtoolbar-divider"></div>
+
+    <div class="vtoolbar-group">
+      <button id="btn-ocean-data" class="cam-btn ocean-data-btn"
+        title="View AI/ML Analytics: MAE, RMSE, Bias, Pearson r & Comparison Graphs">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+          style="display:inline;vertical-align:middle;margin-right:4px;">
+          <path d="M18 20V10" />
+          <path d="M12 20V4" />
+          <path d="M6 20v-6" />
+        </svg>AI/ML Analytics
+      </button>
+    </div>
+  </div>
+
+  <!-- Left Control Dock -->
+  <aside id="dock">
+
+    <!-- ==================== GLOBE MODE CONTROLS ==================== -->
+    <div id="dock-globe-controls" class="dock-mode-wrap">
+      <!-- Coordinate Selection -->
+      <div class="dock-section">
+        <div class="dock-label">
+          <span>GLOBE COORDINATE SELECTION</span>
+          <span class="badge" id="dock-backend-badge">OFFLINE</span>
+        </div>
+        <div class="field-box">
+          <div class="field-header">
+            <span class="field-title">DETECTED OCEAN</span>
+            <span class="field-value" id="dock-ocean-name">Indian Ocean</span>
+          </div>
+          <div class="coord-inputs-grid">
+            <label class="coord-input-field">
+              <span>LATITUDE (°)</span>
+              <input type="number" id="input-globe-lat" min="-85" max="85" step="0.1" value="12.00">
+            </label>
+            <label class="coord-input-field">
+              <span>LONGITUDE (°)</span>
+              <input type="number" id="input-globe-lon" min="-180" max="180" step="0.1" value="72.00">
+            </label>
+          </div>
+          <button id="btn-select-coordinate" class="btn-select-ocean">
+            Select &amp; Visualize 3D Ocean &rarr;
+          </button>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <!-- Globe Layer Toggles -->
+      <div class="dock-section">
+        <div class="dock-label"><span>3D GLOBE LAYERS</span></div>
+        <div class="toggle-row">
+          <span>Latitude &amp; longitude lines</span>
+          <div class="toggle-switch on" id="tg-grid"><i></i></div>
+        </div>
+        <div class="toggle-row">
+          <span>Oceans, continents &amp; countries</span>
+          <div class="toggle-switch on" id="tg-labels"><i></i></div>
+        </div>
+        <div class="toggle-row">
+          <span>Surface current particles</span>
+          <div class="toggle-switch on" id="tg-globe-particles"><i></i></div>
+        </div>
+        <div class="toggle-row">
+          <span>Atmospheric glow</span>
+          <div class="toggle-switch on" id="tg-atmosphere"><i></i></div>
+        </div>
+        <div class="toggle-row">
+          <span>Auto-rotate globe</span>
+          <div class="toggle-switch" id="tg-autorotate"><i></i></div>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <!-- Five Oceans Status Indicator (Passive) -->
+      <div class="dock-section">
+        <div class="dock-label"><span>SUPPORTED GLOBAL OCEANS</span></div>
+        <div class="ocean-pill-list" id="ocean-status-list">
+          <span class="ocean-status-chip active" data-ocean="Indian Ocean">Indian Ocean</span>
+          <span class="ocean-status-chip" data-ocean="Pacific Ocean">Pacific Ocean</span>
+          <span class="ocean-status-chip" data-ocean="Atlantic Ocean">Atlantic Ocean</span>
+          <span class="ocean-status-chip" data-ocean="Southern Ocean">Southern Ocean</span>
+          <span class="ocean-status-chip" data-ocean="Arctic Ocean">Arctic Ocean</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== 3D SEA VISUALIZATION CONTROLS ==================== -->
+    <div id="dock-sea-controls" class="dock-mode-wrap" style="display:none;">
+      <!-- Section 1: Oceanographic Parameter -->
+      <div class="dock-section">
+        <div class="dock-label">
+          <span>VARIABLE SELECTOR</span>
+          <span class="badge">[1-3]</span>
+        </div>
+        <div class="seg-control" id="seg-var">
+          <button class="seg-btn active" data-var="temp" title="Sea Water Temperature">Temp</button>
+          <button class="seg-btn" data-var="sal" title="Practical Salinity Units">Salinity</button>
+          <button class="seg-btn" data-var="bathy" title="Bathymetry Topography">Bathy</button>
+        </div>
+      </div>
+
+      <!-- Section 2: Rendering View Mode -->
+      <div class="dock-section">
+        <div class="dock-label">
+          <span>VIEW RENDERING MODE</span>
+        </div>
+        <div class="seg-control" id="seg-mode">
+          <button class="seg-btn active" data-mode="layers">Layers</button>
+          <button class="seg-btn" data-mode="cross">Cross-Sec</button>
+          <button class="seg-btn" data-mode="streams">Streamlines</button>
+          <button class="seg-btn" data-mode="particles">Advection</button>
+          <button class="seg-btn" data-mode="isosurface">Isosurface</button>
+        </div>
+      </div>
+
+      <!-- Section 3: Depth & Stratification Controls -->
+      <div class="dock-section" id="field-depth">
+        <div class="field-box">
+          <div class="field-header">
+            <span class="field-title">VERTICAL DEPTH FOCUS</span>
+            <span class="field-value" id="val-depth">50 m</span>
+          </div>
+          <input type="range" id="slider-depth" min="0" max="13" step="1" value="3">
+          <div class="depth-pills">
+            <span class="depth-pill" data-depth="0">0m</span>
+            <span class="depth-pill active" data-depth="50">50m</span>
+            <span class="depth-pill" data-depth="100">100m</span>
+            <span class="depth-pill" data-depth="200">200m</span>
+            <span class="depth-pill" data-depth="450">450m</span>
+            <span class="depth-pill" data-depth="900">900m</span>
+            <span class="depth-pill" data-depth="2000">2000m</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Section 4: Cross-Section Slicer Control -->
+      <div class="dock-section" id="field-cross" style="display:none;">
+        <div class="field-box">
+          <div class="field-header">
+            <span class="field-title">TRANSECT ORIENTATION</span>
+            <div style="display:flex;gap:4px;">
+              <button id="btn-axis-z" class="transect-pill active">Zonal (E-W)</button>
+              <button id="btn-axis-x" class="transect-pill">Meridional (N-S)</button>
+            </div>
+          </div>
+          <div class="field-header" style="margin-top:6px;">
+            <span class="field-title">SLICE POSITION</span>
+            <span class="field-value" id="val-cross">Index 14</span>
+          </div>
+          <input type="range" id="slider-cross" min="0" max="27" step="1" value="14">
+        </div>
+      </div>
+
+      <!-- Section 5: Isosurface Filter -->
+      <div class="dock-section" id="field-iso" style="display:none;">
+        <div class="field-box">
+          <div class="field-header">
+            <span class="field-title">ISO-VALUE BOUNDS</span>
+            <span class="field-value"><span id="val-iso-min">22</span> - <span id="val-iso-max">30</span> <span id="val-iso-unit">°C</span></span>
+          </div>
+          <input type="range" id="slider-iso-min" min="0" max="30" step="0.5" value="22">
+          <input type="range" id="slider-iso-max" min="0" max="32" step="0.5" value="30" style="margin-top:6px;">
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <!-- Section 6: Opacity & Vertical Exaggeration -->
+      <div class="dock-section">
+        <div class="field-box">
+          <div class="field-header">
+            <span class="field-title">LAYER OPACITY</span>
+            <span class="field-value" id="val-opacity">0.65</span>
+          </div>
+          <input type="range" id="slider-opacity" min="10" max="100" step="1" value="65">
+        </div>
+
+        <div class="field-box">
+          <div class="field-header">
+            <span class="field-title">VERTICAL EXAGGERATION</span>
+            <span class="field-value" id="val-exag">1.0x</span>
+          </div>
+          <input type="range" id="slider-exag" min="8" max="25" step="1" value="10">
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <!-- Section 7: Visualization Layer Toggles -->
+      <div class="dock-section">
+        <div class="dock-label"><span>LAYER TOGGLES</span></div>
+        <div class="toggle-row">
+          <span>Seafloor bathymetry</span>
+          <div class="toggle-switch on" id="tg-floor"><i></i></div>
+        </div>
+        <div class="toggle-row">
+          <span>Sea surface plane</span>
+          <div class="toggle-switch on" id="tg-surface"><i></i></div>
+        </div>
+        <div class="toggle-row">
+          <span>Argo observation markers</span>
+          <div class="toggle-switch on" id="tg-floats"><i></i></div>
+        </div>
+        <div class="toggle-row">
+          <span>Bounding grid &amp; depth ticks</span>
+          <div class="toggle-switch on" id="tg-frame"><i></i></div>
+        </div>
+        <div class="toggle-row">
+          <span>3D flow advection particles</span>
+          <div class="toggle-switch on" id="tg-particles"><i></i></div>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <!-- Section 8: Scientific Color Legend & Palettes -->
+      <div class="dock-section">
+        <div class="legend-card">
+          <div class="dock-label" style="margin:0;">
+            <span id="legend-title">TEMPERATURE (°C)</span>
+          </div>
+          <div class="legend-bar" id="legend-bar"></div>
+          <div class="legend-ticks">
+            <span id="legend-min">0 °C</span>
+            <span id="legend-mid">15 °C</span>
+            <span id="legend-max">30 °C</span>
+          </div>
+        </div>
+        <div class="cmap-selector">
+          <button class="cmap-btn active" data-cmap="thermal">Thermal</button>
+          <button class="cmap-btn" data-cmap="haline">Haline</button>
+          <button class="cmap-btn" data-cmap="turbo">Turbo</button>
+        </div>
+      </div>
+    </div>
+
+  </aside>
+
+  <!-- Right Point Data Inspector (M1 Backend Fetched Features for Clicked Coordinate) -->
+  <aside id="compare-panel">
+    <div class="compare-header">
+      <div class="cmp-title-box">
+        <h3 id="pt-ocean-title">Ocean Point Data</h3>
+        <div class="meta-sub" id="pt-coords-sub">Click any ocean on the globe</div>
+        <div class="meta-sub" id="pt-fetch-status" style="color:var(--teal)">Awaiting coordinate selection</div>
+      </div>
+      <button class="btn-close" id="btn-close-compare" title="Close inspector">&times;</button>
+    </div>
+
+    <!-- Copernicus Model Dataset Fields (Image 2) -->
+    <div class="inspector-section">
+      <div class="inspector-section-title" style="color:var(--teal);">Copernicus Ocean Model (M1)</div>
+      <div class="scorecard-grid">
+        <div class="scorecard-card">
+          <span class="scorecard-label">Temperature</span>
+          <span class="scorecard-value" id="cop-val-temp">—</span>
+        </div>
+        <div class="scorecard-card">
+          <span class="scorecard-label">Salinity</span>
+          <span class="scorecard-value" id="cop-val-sal">—</span>
+        </div>
+        <div class="scorecard-card">
+          <span class="scorecard-label">Current (u / v)</span>
+          <span class="scorecard-value" id="cop-val-cur">—</span>
+        </div>
+        <div class="scorecard-card">
+          <span class="scorecard-label">Bathymetry</span>
+          <span class="scorecard-value" id="cop-val-bathy">—</span>
+        </div>
+        <div class="scorecard-card">
+          <span class="scorecard-label">Depth</span>
+          <span class="scorecard-value" id="cop-val-depth">—</span>
+        </div>
+        <div class="scorecard-card">
+          <span class="scorecard-label">Timestamp</span>
+          <span class="scorecard-value" id="cop-val-time" style="font-size:11px;">—</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Argo Observation Dataset Fields (Image 2) -->
+    <div class="inspector-section">
+      <div class="inspector-section-title" style="color:var(--coral);">
+        Argo Observations (M1) · <span id="argo-obs-count">0 records</span>
+      </div>
+      <div class="scorecard-grid">
+        <div class="scorecard-card">
+          <span class="scorecard-label">Platform / Source</span>
+          <span class="scorecard-value" id="argo-val-platform" style="font-size:12px;">—</span>
+        </div>
+        <div class="scorecard-card">
+          <span class="scorecard-label">Depth</span>
+          <span class="scorecard-value" id="argo-val-depth">—</span>
+        </div>
+        <div class="scorecard-card">
+          <span class="scorecard-label">Temperature</span>
+          <span class="scorecard-value" id="argo-val-temp">—</span>
+        </div>
+        <div class="scorecard-card">
+          <span class="scorecard-label">Salinity</span>
+          <span class="scorecard-value" id="argo-val-sal">—</span>
+        </div>
+        <div class="scorecard-card">
+          <span class="scorecard-label">Current (u / v)</span>
+          <span class="scorecard-value" id="argo-val-cur">—</span>
+        </div>
+        <div class="scorecard-card">
+          <span class="scorecard-label">Lat / Lon</span>
+          <span class="scorecard-value" id="argo-val-coords" style="font-size:11px;">—</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="cmp-footer">
+      <button id="btn-open-aiml-from-point">View AI/ML Analytics</button>
+      <button id="btn-close-compare-sub">Minimize</button>
+    </div>
+  </aside>
+
+  <!-- AI/ML & Analytics Panel (Consumes M3 Outputs: Image 3) -->
+  <div id="ocean-data-panel" class="ocean-data-panel">
+
+    <div class="odp-header">
+      <div class="odp-title-group">
+        <h3 class="odp-main-title">AI/ML &amp; Analytics — Copernicus vs. Argo Validation</h3>
+        <div class="odp-subtitle">Displays M3 statistical outputs (MAE, RMSE, Bias, Pearson correlation) &amp; comparison graphs</div>
+      </div>
+      <div class="odp-header-right">
+        <div class="odp-profile-tabs">
+          <button class="odp-profile-tab active" data-odp-var="temp">Temperature (°C)</button>
+          <button class="odp-profile-tab" data-odp-var="sal">Salinity (PSU)</button>
+        </div>
+        <button class="btn-close" id="btn-close-ocean-data" title="Close AI/ML Analytics panel">&times;</button>
+      </div>
+    </div>
+
+    <!-- M3 Processing Summary Strip (Image 3) -->
+    <div class="odp-info-strip">
+      <div class="odp-info-chip">
+        <span class="odp-chip-label">DATASETS</span>
+        <span id="aiml-datasets">Copernicus &amp; Argo</span>
+      </div>
+      <div class="odp-info-chip">
+        <span class="odp-chip-label">MATCHED OBS</span>
+        <span id="aiml-matched-obs" style="color:var(--teal);">—</span>
+      </div>
+      <div class="odp-info-chip">
+        <span class="odp-chip-label">PROFILES</span>
+        <span id="aiml-matched-profiles" style="color:var(--cyan);">—</span>
+      </div>
+      <div class="odp-info-chip">
+        <span class="odp-chip-label">STATUS</span>
+        <span id="aiml-qc-status">Connect backend or load M3 JSON/CSV</span>
+      </div>
+    </div>
+
+    <!-- Main Body: M3 Statistical Metrics (Left) + Comparison Graph (Right) -->
+    <div class="odp-body">
+      <div class="odp-delta-col">
+        <div class="odp-mvo-card">
+          <div class="odp-mvo-header">
+            <div class="odp-mvo-title">
+              <span>AI/ML METRICS</span>
+              <span>(M3 OUTPUT)</span>
+            </div>
+            <span class="odp-mvo-badge" id="aiml-status-badge">AWAITING M3 OUTPUT</span>
+          </div>
+          <table class="odp-mvo-table">
+            <thead>
+              <tr>
+                <th>Metric</th>
+                <th>Temperature</th>
+                <th>Salinity</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="mvo-var">MAE</td>
+                <td id="aiml-temp-mae">—</td>
+                <td id="aiml-sal-mae">—</td>
+              </tr>
+              <tr>
+                <td class="mvo-var">RMSE</td>
+                <td id="aiml-temp-rmse">—</td>
+                <td id="aiml-sal-rmse">—</td>
+              </tr>
+              <tr>
+                <td class="mvo-var">Bias</td>
+                <td id="aiml-temp-bias">—</td>
+                <td id="aiml-sal-bias">—</td>
+              </tr>
+              <tr>
+                <td class="mvo-var">Pearson r</td>
+                <td class="mvo-delta" id="aiml-temp-corr">—</td>
+                <td class="mvo-delta" id="aiml-sal-corr">—</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="odp-chart-col">
+        <div class="odp-chart-wrap" style="position:relative;">
+          <canvas id="odp-chart-canvas"></canvas>
+          <div id="odp-graph-img-wrap" class="odp-empty-state" style="display:none;">
+            <img id="odp-graph-img" alt="M3 Comparison Graph" style="max-width:100%;max-height:100%;border-radius:6px;">
+          </div>
+          <div id="odp-empty-state" class="odp-empty-state">
+            <div>No AI/ML output loaded yet.</div>
+            <div style="font-size:11px;color:var(--ink-muted);">Connect your backend API or load M3's JSON / CSV output file below.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="odp-footer">
+      <div class="odp-footer-stats">
+        <span class="odp-fstat">MAE: <b id="odp-mae">—</b></span>
+        <span class="odp-fstat">RMSE: <b id="odp-rmse">—</b></span>
+        <span class="odp-fstat">Bias: <b id="odp-bias">—</b></span>
+        <span class="odp-fstat">Pearson r: <b class="highlight" id="odp-corr">—</b></span>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <input type="file" id="aiml-file-input" accept=".json,.csv" style="display:none;">
+        <button id="odp-btn-load-file">Load M3 JSON/CSV</button>
+        <button id="odp-btn-export">Export CSV/JSON</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2D Spatial Cross Section Drawer (3D Sea Mode) -->
+  <div id="cross-section-drawer">
+    <div class="drawer-header">
+      <span style="font-family:var(--mono);font-size:11px;font-weight:600;color:var(--teal);">
+        SPATIAL TRANSECT · 2D SUB-SURFACE CONTOUR PROFILE
+      </span>
+      <button class="btn-close" id="btn-close-cross">&times;</button>
+    </div>
+    <canvas id="cross-section-canvas" width="1000" height="240"></canvas>
+  </div>
+
+  <!-- Bottom HUD: Live 3D Globe & Water Column Probe -->
+  <footer id="bottom-dock">
+    <div class="probe-hud" id="probe-hud-content">
+      <span>Hover over the 3D globe to inspect ocean name &amp; coordinates</span>
+    </div>
+  </footer>
+
+  <!-- Project Info & Methodology Modal -->
+  <div class="modal-backdrop" id="modal-methodology">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <h2>THE BRINE: 3D OCEAN VISUALIZATION PLATFORM</h2>
+          <div class="sub">Project Overview and TechStack</div>
+        </div>
+        <button class="btn-close" id="btn-close-modal">&times;</button>
+      </div>
+
+      <div class="modal-body">
+        <div>
+          <h3>About the Project</h3>
+          <p style="font-size:14px;line-height:1.65;color:var(--ink-dim);margin-top:6px;">
+            <b>The Brine</b> is an interactive 3D global ocean exploration platform covering all five oceans
+            (<b>Indian, Pacific, Atlantic, Southern, and Arctic</b>). Clicking any ocean coordinate queries the
+            backend for gridded <b>Copernicus Ocean Model</b> data and <b>Argo Float Observations</b>, while
+            displaying validated <b>AI/ML Analytics</b> (MAE, RMSE, Bias, Pearson correlation).
+          </p>
+        </div>
+
+        <div>
+          <h3>TechStack</h3>
+          <ul style="margin-top:10px;padding-left:20px;display:flex;flex-direction:column;gap:10px;font-size:13.5px;line-height:1.6;color:var(--ink-dim);">
+            <li>
+              <b style="color:var(--teal);">Backend:</b>
+              Python, FastAPI, Pydantic, Pandas, NumPy, Xarray, Argopy, ERDDAP, GSW (TEOS-10), REST APIs, Swagger UI / OpenAPI, JSON
+            </li>
+            <li>
+              <b style="color:var(--cyan);">AI/ML:</b>
+              Python, Pandas, NumPy, Xarray, NetCDF, Scikit-learn (Isolation Forest), Matplotlib, Plotly, Statistical Analysis (MAE, RMSE, Bias, Pearson Correlation), CSV / JSON, FastAPI REST APIs
+            </li>
+            <li>
+              <b style="color:var(--purple);">DBMS:</b>
+              SQLite (<code>ocean.db</code>), SQLAlchemy ORM
+            </li>
+            <li>
+              <b style="color:var(--amber);">Frontend:</b>
+              HTML5, CSS3 (Dark &amp; Light Glassmorphism), Vanilla ES6+ JavaScript, Three.js (r128 WebGL &amp; OrbitControls), Chart.js (v4.4.1), Space Grotesk &amp; IBM Plex Mono
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Backend API Settings Modal -->
+  <div class="modal-backdrop" id="modal-backend-settings">
+    <div class="modal-card backend-modal-card">
+      <div class="modal-header">
+        <div>
+          <h2>BACKEND &amp; AI/ML API CONNECTION</h2>
+          <div class="sub">Connect to M1 (Copernicus &amp; Argo) and M3 (AI/ML Analytics)</div>
+        </div>
+        <button class="btn-close" id="btn-close-backend-modal">&times;</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="backend-status-row" id="backend-status-row">
+          <span class="backend-status-dot" id="backend-status-dot"></span>
+          <span id="backend-status-text">Not connected — configure backend URL</span>
+        </div>
+
+        <div class="backend-input-group">
+          <label class="backend-input-label" for="backend-url-input">Backend API Base URL</label>
+          <div class="backend-input-row">
+            <input type="url" id="backend-url-input" class="backend-url-input"
+              placeholder="http://localhost:8000/api" autocomplete="off" spellcheck="false">
+            <button id="btn-test-connection" class="btn-connect">Test</button>
+          </div>
+          <label class="backend-input-label" for="aiml-path-input" style="margin-top:10px;">AI/ML Analytics Endpoint Path</label>
+          <input type="text" id="aiml-path-input" class="backend-url-input" value="/analytics" autocomplete="off" spellcheck="false" style="width:100%;">
+          <div class="backend-input-hint">
+            Endpoints called on globe click: <code>/copernicus?lat=..&amp;lon=..&amp;depth=..</code> &amp; <code>/argo?lat=..&amp;lon=..&amp;depth=..</code>
+          </div>
+        </div>
+
+        <!-- Expected Data Schema (Image 2) -->
+        <div class="backend-schema-grid">
+          <div class="backend-schema-col">
+            <div class="backend-schema-label" style="color:var(--teal);">&#9632; Copernicus Model (M1)</div>
+            <div class="backend-schema-fields">
+              <div>• time, depth, latitude, longitude</div>
+              <div>• temperature, salinity</div>
+              <div>• current_u, current_v</div>
+              <div>• bathymetry</div>
+            </div>
+          </div>
+          <div class="backend-schema-col">
+            <div class="backend-schema-label" style="color:var(--coral);">&#11044; Argo Observations (M1)</div>
+            <div class="backend-schema-fields">
+              <div>• <code>"observations"</code> list</div>
+              <div>• platform_number, source, time</div>
+              <div>• latitude, longitude, depth</div>
+              <div>• temperature, salinity, current_u, current_v</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="backend-btn-row">
+          <button id="btn-save-backend-url" class="btn-connect btn-save">Save &amp; Connect</button>
+          <button id="btn-clear-backend-url" class="btn-connect btn-clear">Clear</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Application Scripts -->
+  <script src="assets/js/ocean-data.js"></script>
+  <script src="assets/js/ocean-scene.js"></script>
+  <script src="assets/js/comparison-charts.js"></script>
+  <script src="assets/js/app.js"></script>
+
+</body>
+
+</html>
