@@ -1,7 +1,12 @@
+
+from pathlib import Path
+
 from sqlalchemy import create_engine
 from sqlalchemy.orm import declarative_base, sessionmaker
 
-DATABASE_URL = "sqlite:///./ocean.db"
+BASE_DIR = Path(__file__).resolve().parent
+DATABASE_PATH = BASE_DIR / "ocean.db"
+DATABASE_URL = f"sqlite:///{DATABASE_PATH.as_posix()}"
 
 engine = create_engine(
     DATABASE_URL,
@@ -15,6 +20,8 @@ SessionLocal = sessionmaker(
 )
 
 Base = declarative_base()
+
+
 def get_db():
     db = SessionLocal()
     try:
