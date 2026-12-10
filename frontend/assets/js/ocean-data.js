@@ -21,8 +21,10 @@ window.OceanDataEngine = (function () {
     { id: 'arctic', name: 'Arctic Ocean', lat: 80, lon: 15, color: '#f59e0b' }
   ];
 
-  // Backend configuration persisted in localStorage
-  let backendBaseUrl = (localStorage.getItem('brine_backend_url') || '').replace(/\/+$/, '');
+  // Backend configuration persisted in localStorage (defaults to local FastAPI backend)
+  const DEFAULT_BACKEND_URL = 'http://127.0.0.1:8000';
+  const storedBackendUrl = localStorage.getItem('brine_backend_url');
+  let backendBaseUrl = (storedBackendUrl === null ? DEFAULT_BACKEND_URL : storedBackendUrl).replace(/\/+$/, '');
   let aimlEndpointPath = localStorage.getItem('brine_aiml_path') || '/analytics';
 
   let lastCopernicusPoint = null;
@@ -35,11 +37,7 @@ window.OceanDataEngine = (function () {
 
   function setBackendBaseUrl(url) {
     backendBaseUrl = (url || '').trim().replace(/\/+$/, '');
-    if (backendBaseUrl) {
-      localStorage.setItem('brine_backend_url', backendBaseUrl);
-    } else {
-      localStorage.removeItem('brine_backend_url');
-    }
+    localStorage.setItem('brine_backend_url', backendBaseUrl);
   }
 
   function getAimlEndpointPath() {
@@ -308,8 +306,8 @@ window.OceanDataEngine = (function () {
     const argoUrl = buildUrl('/argo', params);
 
     const [copRes, argoRes] = await Promise.allSettled([
-      fetch(copUrl, { signal: AbortSignal.timeout(8000) }),
-      fetch(argoUrl, { signal: AbortSignal.timeout(8000) })
+      fetch(copUrl, { signal: AbortSignal.timeout(15000) }),
+      fetch(argoUrl, { signal: AbortSignal.timeout(15000) })
     ]);
 
     let copernicus = null;
@@ -497,7 +495,7 @@ window.OceanDataEngine = (function () {
         lat: lat !== undefined ? lat.toFixed(4) : undefined,
         lon: lon !== undefined ? lon.toFixed(4) : undefined
       });
-      const res = await fetch(url, { signal: AbortSignal.timeout(8000) });
+      const res = await fetch(url, { signal: AbortSignal.timeout(15000) });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const json = await res.json();
       return normalizeAimlAnalytics(json);

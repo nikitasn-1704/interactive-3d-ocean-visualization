@@ -18,7 +18,7 @@ An interactive 3D oceanographic visualization and model-validation platform for 
 │   └── README.md            # AI/ML & Analytics module documentation
 ├── Backend/                 # FastAPI REST API + SQLite/SQLAlchemy persistence
 │   ├── models/              # SQLAlchemy ORM models (ModelData, Observation)
-│   ├── routes/              # API routers (/api/ocean/, /api/observations/)
+│   ├── routes/              # API routers (/api/ocean/, /api/observations/, /copernicus, /argo, /analytics)
 │   ├── schemas/             # Pydantic response schemas
 │   ├── services/            # Copernicus Marine & Argo ERDDAP fetch/preprocessing services
 │   ├── database.py          # SQLite engine & session setup (Backend/ocean.db)
@@ -38,7 +38,7 @@ An interactive 3D oceanographic visualization and model-validation platform for 
 
 ## Modules
 
-1. **[Backend](./Backend/README.md):** FastAPI service that retrieves Copernicus Marine operational model datasets (`thetao`, `so`, `uo`, `vo`, and static bathymetry `deptho`) and Argo float observations via `argopy` (ERDDAP), converts Argo pressure (`dbar`) to physical depth (`m`) with TEOS-10 `gsw`, and caches records in a local SQLite database (`Backend/ocean.db`).
+1. **[Backend](./Backend/README.md):** FastAPI service that retrieves Copernicus Marine operational model datasets (`thetao`, `so`, `uo`, `vo`, and static bathymetry `deptho`)—with public ERDDAP (`SDC_GLO_CLIM_TS_V2_2`, `gebco2021`) and Open-Meteo Marine fallback when Copernicus credentials are absent—alongside Argo float observations via `argopy` (ERDDAP) and AI/ML analytics endpoints, caching records in SQLite (`Backend/ocean.db`).
 2. **[AI/ML & Analytics](./AIML_Analytics/README.md):** Data cleaning, spatiotemporal/depth matching, summary statistics, error metrics (`MAE`, `RMSE`, `Bias`, `Pearson r`), Isolation Forest anomaly detection, interactive Plotly HTML figures, and JSON exports for frontend/API consumption.
 3. **[Frontend](./frontend/README.md):** Interactive Three.js 3D globe and 3D water column visualizer (`Layers`, `Cross-Section`, `Streamlines`, `Advection`, `Isosurface`), Chart.js analytics comparison viewer, and Dark/Light theme UI.
 

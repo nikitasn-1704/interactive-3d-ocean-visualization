@@ -13,7 +13,9 @@ Backend/
 │   └── observation.py         # SQLAlchemy Observation table ("observations")
 ├── routes/
 │   ├── ocean.py               # GET /api/ocean/ router
-│   └── observations.py        # GET /api/observations/ router
+│   ├── observations.py        # GET /api/observations/ router
+│   ├── comparison.py          # GET /analytics, /api/comparison/, and figure serving
+│   └── frontend_bridge.py     # GET /copernicus and GET /argo frontend endpoints
 ├── schemas/
 │   ├── ocean.py               # Pydantic OceanData response schema
 │   └── observation.py         # Pydantic ObservationPoint & ObservationResponse schemas
@@ -75,6 +77,16 @@ Database configuration lives in `database.py` using SQLAlchemy with a local SQLi
     - Converts pressure (`PRES`, dbar) to positive physical depth (`m`) using `-gsw.z_from_p(pressure, latitude)`.
     - Inserts deduplicated records into `observations` and returns `ObservationResponse` (`count`, `observations`).
 
+### Frontend Bridge & AI/ML Analytics Endpoints
+- `GET /copernicus?lat=..&lon=..&depth=..`
+  - Checks SQLite `model_data` cache first, queries live Copernicus Marine when credentials are configured, and otherwise queries public global datasets concurrently (`Ifremer ERDDAP` `SDC_GLO_CLIM_TS_V2_2` for depth-resolved T/S, `gebco2021` for bathymetry, and `Open-Meteo Marine` for live surface currents `u`/`v` & timestamp, plus `AIML_Analytics/data/processed/matched.csv` fallback) and caches results in `model_data`.
+- `GET /argo?lat=..&lon=..&depth=..`
+  - Checks SQLite `observations` cache first, queries live `argopy` ERDDAP for the surrounding region (`±3°`), and falls back to `AIML_Analytics/data/processed/argo_profiles.csv`.
+- `GET /analytics` & `GET /api/comparison/`
+  - Serves precomputed AI/ML validation metrics (`MAE`, `RMSE`, `Bias`, `Pearson r`) and depth-level comparison profiles from `AIML_Analytics/outputs/json/`.
+- `GET /analytics/figures/{filename}`
+  - Serves generated comparison figures from `AIML_Analytics/outputs/figures/`.
+
 ---
 
 ## Running Locally
@@ -88,4 +100,4 @@ uvicorn main:app --reload
 
 Interactive OpenAPI documentation is available at `http://127.0.0.1:8000/docs`.
 
-> **Note:** Live Copernicus Marine queries require configured Copernicus Marine credentials (`copernicusmarine login` or environment variables), and live Argo queries require network access to the Ifremer ERDDAP server.
+> **Note:** Live `/api/ocean/` Copernicus Marine queries require configured Copernicus Marine credentials (`copernicusmarine login` or environment variables). When credentials are not configured, `/copernicus` automatically falls back to public global oceanographic datasets (`Ifremer ERDDAP` and `Open-Meteo Marine`) so point queries still return real measurements. Live Argo queries require network access to the Ifremer ERDDAP server.

@@ -49,7 +49,13 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function fmtUv(u, v) {
-    if (!Number.isFinite(Number(u)) || !Number.isFinite(Number(v))) return '—';
+    if (
+      u === undefined || u === null || u === '' ||
+      v === undefined || v === null || v === '' ||
+      !Number.isFinite(Number(u)) || !Number.isFinite(Number(v))
+    ) {
+      return '—';
+    }
     const speed = Math.hypot(Number(u), Number(v));
     return `${Number(u).toFixed(2)}, ${Number(v).toFixed(2)} (${speed.toFixed(2)} m/s)`;
   }
